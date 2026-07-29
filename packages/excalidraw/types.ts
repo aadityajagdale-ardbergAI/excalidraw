@@ -914,6 +914,12 @@ export interface ExcalidrawProps {
     activeTool: AppState["activeTool"],
     pointerDownState: PointerDownState,
   ) => void;
+  /**
+   * Called when an emoji is chosen from the built-in picker. Selection also
+   * activates the custom `emoji` tool so canvas pointer callbacks can handle
+   * placement without coupling the picker to an element implementation.
+   */
+  onEmojiSelect?: (emoji: string) => void;
   onPointerUp?: (
     activeTool: AppState["activeTool"],
     pointerDownState: PointerDownState,

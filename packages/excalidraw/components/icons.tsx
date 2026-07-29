@@ -1975,6 +1975,14 @@ export const frameToolIcon = createIcon(
   tablerIconProps,
 );
 
+export const emojiToolIcon = createIcon(
+  <g strokeWidth={1.5}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9 10h.01M15 10h.01M8.5 14a4.5 4.5 0 0 0 7 0" />
+  </g>,
+  tablerIconProps,
+);
+
 export const mermaidLogoIcon = createIcon(
   <path
     fill="currentColor"

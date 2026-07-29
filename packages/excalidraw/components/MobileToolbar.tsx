@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import { useTunnels } from "../context/tunnels";
 
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
+import { EmojiPicker } from "./EmojiPicker";
 import { ToolPopover } from "./ToolPopover";
 import {
   EraserToolButton,
@@ -100,8 +101,8 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const WIDTH = 36;
   const GAP = 4;
 
-  // hand, selection, freedraw, eraser, rectangle, arrow, others
-  const MIN_TOOLS = 7;
+  // hand, selection, freedraw, eraser, rectangle, arrow, emoji, others
+  const MIN_TOOLS = 8;
   const MIN_WIDTH = MIN_TOOLS * WIDTH + (MIN_TOOLS - 1) * GAP;
   const ADDITIONAL_WIDTH = WIDTH + GAP;
 
@@ -208,6 +209,9 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
 
       {/* Image */}
       {showImageToolOutside && <ImageToolButton {...toolProps} hideShortcut />}
+
+      {/* Emoji Tool */}
+      <EmojiPicker {...toolProps} />
 
       {/* Frame Tool */}
       {showFrameToolOutside && <FrameToolButton {...toolProps} hideShortcut />}
