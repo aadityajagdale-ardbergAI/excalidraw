@@ -35,9 +35,10 @@ export const createEmojiTool = (emoji: string): ActiveTool => {
   };
 };
 
-export const getEmojiFromTool = (
-  tool: Pick<ActiveTool, "type" | "customType">,
-): string | null => {
+export const getEmojiFromTool = (tool: {
+  type: string;
+  customType?: string | null;
+}): string | null => {
   if (
     tool.type !== "custom" ||
     typeof tool.customType !== "string" ||

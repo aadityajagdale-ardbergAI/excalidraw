@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Popover } from "radix-ui";
 
 import { trackEvent } from "../analytics";
+import { createEmojiTool, getEmojiFromTool } from "../emoji";
 
 import { useExcalidrawContainer } from "./App";
 import { IconButton } from "./IconButton";
@@ -12,68 +13,212 @@ import "./EmojiPicker.scss";
 
 import type { AppClassProperties, UIAppState } from "../types";
 
-export const EMOJI_TOOL_CUSTOM_TYPE = "emoji";
-
 type EmojiOption = {
   emoji: string;
   label: string;
   keywords: readonly string[];
 };
 
-export const EMOJI_OPTIONS: readonly EmojiOption[] = [
-  { emoji: "😀", label: "grinning face", keywords: ["happy", "smile"] },
+type EmojiCategory = {
+  id: string;
+  label: string;
+  icon: string;
+  emojis: readonly EmojiOption[];
+};
+
+const option = (emoji: string, label: string, keywords: string[] = []) => ({
+  emoji,
+  label,
+  keywords,
+});
+
+export const EMOJI_CATEGORIES: readonly EmojiCategory[] = [
   {
-    emoji: "😂",
-    label: "face with tears of joy",
-    keywords: ["laugh", "funny"],
+    id: "smileys-people",
+    label: "Smileys & People",
+    icon: "😀",
+    emojis: [
+      option("😀", "grinning face", ["happy", "smile"]),
+      option("😃", "grinning face with big eyes", ["happy", "smile"]),
+      option("😄", "grinning squinting face", ["happy", "laugh"]),
+      option("😁", "beaming face", ["happy", "grin"]),
+      option("😂", "face with tears of joy", ["laugh", "funny"]),
+      option("🤣", "rolling on the floor laughing", ["laugh", "funny"]),
+      option("😊", "smiling face", ["happy", "blush"]),
+      option("😍", "heart eyes", ["love", "heart"]),
+      option("🥰", "smiling face with hearts", ["love"]),
+      option("😘", "face blowing a kiss", ["love", "kiss"]),
+      option("🤔", "thinking face", ["think", "question"]),
+      option("😎", "face with sunglasses", ["cool", "sun"]),
+      option("😢", "crying face", ["sad", "tear"]),
+      option("😭", "loudly crying face", ["sad", "tear"]),
+      option("😡", "angry face", ["mad", "rage"]),
+      option("👍", "thumbs up", ["yes", "approve", "like"]),
+      option("👎", "thumbs down", ["no", "disapprove", "dislike"]),
+      option("👏", "clapping hands", ["applause", "congratulations"]),
+      option("🙏", "folded hands", ["please", "thanks", "pray"]),
+      option("👋", "waving hand", ["hello", "bye"]),
+    ],
   },
   {
-    emoji: "😍",
-    label: "smiling face with heart eyes",
-    keywords: ["love", "heart"],
+    id: "animals-nature",
+    label: "Animals & Nature",
+    icon: "🐻",
+    emojis: [
+      option("🐶", "dog face", ["pet", "animal"]),
+      option("🐱", "cat face", ["pet", "animal"]),
+      option("🐭", "mouse face", ["animal"]),
+      option("🐰", "rabbit face", ["bunny", "animal"]),
+      option("🦊", "fox", ["animal"]),
+      option("🐻", "bear", ["animal"]),
+      option("🐼", "panda", ["animal"]),
+      option("🐨", "koala", ["animal"]),
+      option("🦁", "lion", ["animal"]),
+      option("🐸", "frog", ["animal"]),
+      option("🐵", "monkey face", ["animal"]),
+      option("🦋", "butterfly", ["insect", "nature"]),
+      option("🌵", "cactus", ["plant", "nature"]),
+      option("🌲", "evergreen tree", ["plant", "nature"]),
+      option("🌻", "sunflower", ["flower", "nature", "yellow"]),
+      option("🌹", "rose", ["flower", "love", "red"]),
+      option("🌷", "tulip", ["flower", "nature"]),
+      option("🌸", "cherry blossom", ["flower", "nature", "pink"]),
+      option("🌼", "blossom", ["flower", "nature"]),
+      option("🌺", "hibiscus", ["flower", "nature"]),
+    ],
   },
-  { emoji: "🤔", label: "thinking face", keywords: ["think", "question"] },
-  { emoji: "😢", label: "crying face", keywords: ["sad", "tear"] },
   {
-    emoji: "😎",
-    label: "smiling face with sunglasses",
-    keywords: ["cool", "sun"],
+    id: "food-drink",
+    label: "Food & Drink",
+    icon: "🍔",
+    emojis: [
+      option("🍎", "red apple", ["fruit", "food"]),
+      option("🍌", "banana", ["fruit", "food"]),
+      option("🍇", "grapes", ["fruit", "food"]),
+      option("🍓", "strawberry", ["fruit", "food"]),
+      option("🍉", "watermelon", ["fruit", "food"]),
+      option("🥑", "avocado", ["vegetable", "food"]),
+      option("🍕", "pizza", ["food"]),
+      option("🍔", "hamburger", ["burger", "food"]),
+      option("🍟", "french fries", ["food"]),
+      option("🌮", "taco", ["food"]),
+      option("🍿", "popcorn", ["food", "movie"]),
+      option("🍩", "doughnut", ["donut", "sweet"]),
+      option("🎂", "birthday cake", ["cake", "party"]),
+      option("🍫", "chocolate bar", ["sweet", "food"]),
+      option("☕", "hot beverage", ["coffee", "drink"]),
+      option("🍵", "teacup", ["tea", "drink"]),
+      option("🥤", "cup with straw", ["soda", "drink"]),
+      option("🍺", "beer mug", ["drink"]),
+    ],
   },
-  { emoji: "👍", label: "thumbs up", keywords: ["yes", "approve", "like"] },
   {
-    emoji: "👎",
-    label: "thumbs down",
-    keywords: ["no", "disapprove", "dislike"],
+    id: "activities",
+    label: "Activities",
+    icon: "⚽",
+    emojis: [
+      option("⚽", "soccer ball", ["football", "sport"]),
+      option("🏀", "basketball", ["sport"]),
+      option("🏈", "american football", ["sport"]),
+      option("⚾", "baseball", ["sport"]),
+      option("🎾", "tennis", ["sport"]),
+      option("🏐", "volleyball", ["sport"]),
+      option("🏆", "trophy", ["winner", "award"]),
+      option("🥇", "gold medal", ["winner", "award"]),
+      option("🎯", "bullseye", ["target", "goal"]),
+      option("🎮", "video game", ["gaming", "controller"]),
+      option("🎨", "artist palette", ["art", "paint"]),
+      option("🎸", "guitar", ["music", "instrument"]),
+      option("🎉", "party popper", ["celebrate", "success"]),
+      option("🎁", "wrapped gift", ["present", "birthday"]),
+    ],
   },
   {
-    emoji: "👏",
-    label: "clapping hands",
-    keywords: ["applause", "congratulations"],
+    id: "travel-places",
+    label: "Travel & Places",
+    icon: "🚗",
+    emojis: [
+      option("🚗", "car", ["vehicle", "travel"]),
+      option("🚕", "taxi", ["vehicle", "travel"]),
+      option("🚌", "bus", ["vehicle", "travel"]),
+      option("🚲", "bicycle", ["bike", "travel"]),
+      option("✈️", "airplane", ["flight", "travel"]),
+      option("🚀", "rocket", ["launch", "space"]),
+      option("🚢", "ship", ["boat", "travel"]),
+      option("🏠", "house", ["home", "building"]),
+      option("🏢", "office building", ["work", "city"]),
+      option("🏖️", "beach", ["vacation", "travel"]),
+      option("🏔️", "snow mountain", ["nature", "travel"]),
+      option("🌍", "globe", ["earth", "world"]),
+      option("☀️", "sun", ["weather", "hot"]),
+      option("🌙", "crescent moon", ["night", "weather"]),
+      option("🌈", "rainbow", ["weather", "color"]),
+    ],
   },
   {
-    emoji: "🙏",
-    label: "folded hands",
-    keywords: ["please", "thanks", "pray"],
+    id: "objects",
+    label: "Objects",
+    icon: "💡",
+    emojis: [
+      option("💡", "light bulb", ["idea", "insight"]),
+      option("📱", "mobile phone", ["smartphone", "technology"]),
+      option("💻", "laptop", ["computer", "technology"]),
+      option("⌚", "watch", ["time", "clock"]),
+      option("📷", "camera", ["photo", "picture"]),
+      option("📌", "pushpin", ["pin", "important"]),
+      option("📅", "calendar", ["date", "schedule"]),
+      option("⏰", "alarm clock", ["time", "deadline"]),
+      option("🔒", "locked", ["secure", "private"]),
+      option("🔗", "link", ["url", "connection"]),
+      option("✏️", "pencil", ["write", "edit"]),
+      option("📝", "memo", ["note", "write"]),
+      option("📚", "books", ["read", "education"]),
+      option("🔍", "magnifying glass", ["search", "find"]),
+    ],
   },
-  { emoji: "❤️", label: "red heart", keywords: ["love", "like"] },
-  { emoji: "💡", label: "light bulb", keywords: ["idea", "insight"] },
   {
-    emoji: "✅",
-    label: "check mark button",
-    keywords: ["done", "complete", "yes"],
+    id: "symbols",
+    label: "Symbols",
+    icon: "❤️",
+    emojis: [
+      option("❤️", "red heart", ["love", "like"]),
+      option("🧡", "orange heart", ["love"]),
+      option("💛", "yellow heart", ["love"]),
+      option("💚", "green heart", ["love"]),
+      option("💙", "blue heart", ["love"]),
+      option("💜", "purple heart", ["love"]),
+      option("✅", "check mark button", ["done", "complete", "yes"]),
+      option("❌", "cross mark", ["wrong", "no", "cancel"]),
+      option("⚠️", "warning", ["alert", "caution"]),
+      option("⭐", "star", ["favorite", "rating"]),
+      option("🔥", "fire", ["hot", "popular"]),
+      option("💯", "hundred points", ["perfect", "score"]),
+      option("❓", "question mark", ["help", "question"]),
+      option("❗", "exclamation mark", ["important", "alert"]),
+    ],
   },
-  { emoji: "❌", label: "cross mark", keywords: ["wrong", "no", "cancel"] },
-  { emoji: "⚠️", label: "warning", keywords: ["alert", "caution"] },
-  { emoji: "⭐", label: "star", keywords: ["favorite", "rating"] },
-  { emoji: "🔥", label: "fire", keywords: ["hot", "popular"] },
-  { emoji: "🎉", label: "party popper", keywords: ["celebrate", "success"] },
-  { emoji: "🚀", label: "rocket", keywords: ["launch", "fast"] },
-  { emoji: "📌", label: "pushpin", keywords: ["pin", "important"] },
-  { emoji: "📅", label: "calendar", keywords: ["date", "schedule"] },
-  { emoji: "⏰", label: "alarm clock", keywords: ["time", "deadline"] },
-  { emoji: "🔒", label: "locked", keywords: ["secure", "private"] },
-  { emoji: "🔗", label: "link", keywords: ["url", "connection"] },
+  {
+    id: "flags",
+    label: "Flags",
+    icon: "🏳️",
+    emojis: [
+      option("🏳️", "white flag", ["flag"]),
+      option("🏴", "black flag", ["flag"]),
+      option("🏁", "chequered flag", ["race", "finish"]),
+      option("🚩", "triangular flag", ["marker", "warning"]),
+      option("🇮🇳", "India flag", ["country", "flag"]),
+      option("🇺🇸", "United States flag", ["usa", "country", "flag"]),
+      option("🇬🇧", "United Kingdom flag", ["uk", "country", "flag"]),
+      option("🇨🇦", "Canada flag", ["country", "flag"]),
+      option("🇯🇵", "Japan flag", ["country", "flag"]),
+      option("🇩🇪", "Germany flag", ["country", "flag"]),
+      option("🇫🇷", "France flag", ["country", "flag"]),
+      option("🇧🇷", "Brazil flag", ["country", "flag"]),
+    ],
+  },
 ] as const;
+
+export const EMOJI_OPTIONS = EMOJI_CATEGORIES.flatMap(({ emojis }) => emojis);
 
 export const filterEmojiOptions = (query: string) => {
   const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -87,6 +232,22 @@ export const filterEmojiOptions = (query: string) => {
   );
 };
 
+const RECENT_EMOJI_KEY = "excalidraw-recent-emojis";
+const MAX_RECENT_EMOJIS = 18;
+
+const readRecentEmojis = (): string[] => {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) ?? "[]");
+    return Array.isArray(value)
+      ? value.filter((emoji) =>
+          EMOJI_OPTIONS.some((option) => option.emoji === emoji),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 export const EmojiPicker = ({
   app,
   activeTool,
@@ -96,19 +257,19 @@ export const EmojiPicker = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [selectedEmoji, setSelectedEmoji] = useState(EMOJI_OPTIONS[0].emoji);
+  const [recentEmojis, setRecentEmojis] = useState(readRecentEmojis);
+  const activeEmoji = getEmojiFromTool(activeTool);
+  const [selectedEmoji, setSelectedEmoji] = useState(
+    activeEmoji ?? EMOJI_OPTIONS[0].emoji,
+  );
   const searchRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { container } = useExcalidrawContainer();
   const filteredOptions = useMemo(() => filterEmojiOptions(query), [query]);
-  const isActive =
-    activeTool.type === "custom" &&
-    activeTool.customType === EMOJI_TOOL_CUSTOM_TYPE;
+  const isActive = activeEmoji !== null;
   const isDisabled =
     app.props.activeTool != null &&
-    !(
-      app.props.activeTool.type === "custom" &&
-      app.props.activeTool.customType === EMOJI_TOOL_CUSTOM_TYPE
-    );
+    getEmojiFromTool(app.props.activeTool) === null;
 
   useEffect(() => {
     if (isOpen) {
@@ -122,11 +283,46 @@ export const EmojiPicker = ({
 
   const selectEmoji = (emoji: string) => {
     setSelectedEmoji(emoji);
+    setRecentEmojis((current) => {
+      const next = [emoji, ...current.filter((item) => item !== emoji)].slice(
+        0,
+        MAX_RECENT_EMOJIS,
+      );
+      try {
+        localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(next));
+      } catch {
+        // Storage may be unavailable in privacy-restricted environments.
+      }
+      return next;
+    });
     app.props.onEmojiSelect?.(emoji);
-    app.setActiveTool({ type: "custom", customType: EMOJI_TOOL_CUSTOM_TYPE });
+    app.setActiveTool(createEmojiTool(emoji));
     trackEvent("toolbar", "emoji", "ui");
     setIsOpen(false);
   };
+
+  const jumpToCategory = (categoryId: string) => {
+    setQuery("");
+    requestAnimationFrame(() => {
+      scrollRef.current
+        ?.querySelector<HTMLElement>(`[data-category="${categoryId}"]`)
+        ?.scrollIntoView({ block: "start" });
+    });
+  };
+
+  const renderOption = ({ emoji, label }: EmojiOption) => (
+    <button
+      className="emoji-picker__option"
+      type="button"
+      role="option"
+      aria-label={label}
+      aria-selected={selectedEmoji === emoji}
+      key={emoji}
+      onClick={() => selectEmoji(emoji)}
+    >
+      {emoji}
+    </button>
+  );
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
@@ -161,25 +357,78 @@ export const EmojiPicker = ({
             aria-label="Search emoji"
           />
           <div
-            className="emoji-picker__grid"
+            className="emoji-picker__category-nav"
+            aria-label="Emoji categories"
+          >
+            {recentEmojis.length > 0 && (
+              <button
+                type="button"
+                title="Recent"
+                aria-label="Recent"
+                onClick={() => jumpToCategory("recent")}
+              >
+                🕘
+              </button>
+            )}
+            {EMOJI_CATEGORIES.map(({ id, label, icon }) => (
+              <button
+                type="button"
+                title={label}
+                aria-label={label}
+                key={id}
+                onClick={() => jumpToCategory(id)}
+              >
+                {icon}
+              </button>
+            ))}
+          </div>
+          <div
+            ref={scrollRef}
+            className="emoji-picker__scroll"
             role="listbox"
             aria-label="Emojis"
           >
-            {filteredOptions.map(({ emoji, label }) => (
-              <button
-                className="emoji-picker__option"
-                type="button"
-                role="option"
-                aria-label={label}
-                aria-selected={selectedEmoji === emoji}
-                key={emoji}
-                onClick={() => selectEmoji(emoji)}
-              >
-                {emoji}
-              </button>
-            ))}
-            {!filteredOptions.length && (
-              <div className="emoji-picker__empty">No emoji found</div>
+            {query ? (
+              <section className="emoji-picker__section">
+                <h3>Search results</h3>
+                <div className="emoji-picker__grid">
+                  {filteredOptions.map(renderOption)}
+                </div>
+                {!filteredOptions.length && (
+                  <div className="emoji-picker__empty">No emoji found</div>
+                )}
+              </section>
+            ) : (
+              <>
+                {recentEmojis.length > 0 && (
+                  <section
+                    className="emoji-picker__section"
+                    data-category="recent"
+                  >
+                    <h3>Recent</h3>
+                    <div className="emoji-picker__grid">
+                      {recentEmojis
+                        .map((emoji) =>
+                          EMOJI_OPTIONS.find((item) => item.emoji === emoji),
+                        )
+                        .filter((item): item is EmojiOption => Boolean(item))
+                        .map(renderOption)}
+                    </div>
+                  </section>
+                )}
+                {EMOJI_CATEGORIES.map(({ id, label, emojis }) => (
+                  <section
+                    className="emoji-picker__section"
+                    data-category={id}
+                    key={id}
+                  >
+                    <h3>{label}</h3>
+                    <div className="emoji-picker__grid">
+                      {emojis.map(renderOption)}
+                    </div>
+                  </section>
+                ))}
+              </>
             )}
           </div>
           <Popover.Arrow className="emoji-picker__arrow" />
