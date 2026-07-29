@@ -11,6 +11,7 @@ import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import { ToolPopover } from "./ToolPopover";
 import {
   EraserToolButton,
+  EmojiToolButton,
   FrameToolButton,
   FreedrawToolPopover,
   getToolShortcut,
@@ -21,6 +22,7 @@ import {
   TextToolButton,
   TOOLS,
 } from "./Tools";
+import { EmojiPicker } from "./EmojiPicker";
 
 import {
   TextIcon,
@@ -47,6 +49,7 @@ type MobileToolbarProps = {
 export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const activeTool = app.state.activeTool;
   const [isOtherShapesMenuOpen, setIsOtherShapesMenuOpen] = useState(false);
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
   const [lastActiveGenericShape, setLastActiveGenericShape] = useState<
     "rectangle" | "diamond" | "ellipse"
   >("rectangle");
@@ -64,6 +67,12 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       setLastActiveGenericShape(activeTool.type);
     }
   }, [activeTool.type]);
+
+  useEffect(() => {
+    if (activeTool.type !== "custom" || activeTool.customType !== "emoji") {
+      setIsEmojiPickerOpen(false);
+    }
+  }, [activeTool]);
 
   // keep lastActiveLinearElement in sync with active tool if user switches via other UI
   useEffect(() => {
@@ -209,6 +218,12 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       {/* Image */}
       {showImageToolOutside && <ImageToolButton {...toolProps} hideShortcut />}
 
+      <EmojiToolButton
+        {...toolProps}
+        hideShortcut
+        onOpen={() => setIsEmojiPickerOpen(true)}
+      />
+
       {/* Frame Tool */}
       {showFrameToolOutside && <FrameToolButton {...toolProps} hideShortcut />}
 
@@ -334,6 +349,12 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
           )}
         </DropdownMenu.Content>
       </DropdownMenu>
+      {isEmojiPickerOpen && (
+        <EmojiPicker
+          onSelect={() => setIsEmojiPickerOpen(false)}
+          onCancel={() => setIsEmojiPickerOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -315,6 +315,7 @@
     "selection": "Selection",
     "lasso": "Lasso selection",
     "image": "Insert image",
+    "emoji": "Emoji",
     "rectangle": "Rectangle",
     "diamond": "Diamond",
     "ellipse": "Ellipse",
@@ -336,6 +337,14 @@
     "extraTools": "More tools",
     "mermaidToExcalidraw": "Mermaid to Excalidraw",
     "convertElementType": "Toggle shape type"
+  },
+  "emojiPicker": {
+    "title": "Choose an emoji",
+    "searchLabel": "Search emojis",
+    "searchPlaceholder": "Search by name or keyword",
+    "categories": "Emoji categories",
+    "results": "Emojis",
+    "empty": "No emojis found."
   },
   "element": {
     "rectangle": "Rectangle",

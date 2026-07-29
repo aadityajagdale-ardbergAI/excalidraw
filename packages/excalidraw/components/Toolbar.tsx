@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { KEYS } from "@excalidraw/common";
 
@@ -28,6 +28,7 @@ import {
   DiamondToolButton,
   EllipseToolButton,
   EraserToolButton,
+  EmojiToolButton,
   FreedrawToolPopover,
   FreedrawToolButton,
   getToolShortcut,
@@ -41,6 +42,7 @@ import {
   SelectionToolPopover,
   TextToolButton,
 } from "./Tools";
+import { EmojiPicker } from "./EmojiPicker";
 
 import type {
   AppClassProperties,
@@ -205,9 +207,16 @@ export const Toolbar = ({
 }) => {
   const editorInterface = useEditorInterface();
   const isCompactStylesPanel = useStylesPanelMode() === "compact";
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 
   const activeTool = appState.activeTool;
   const toolProps = { app, activeTool };
+
+  useEffect(() => {
+    if (activeTool.type !== "custom" || activeTool.customType !== "emoji") {
+      setIsEmojiPickerOpen(false);
+    }
+  }, [activeTool]);
 
   return (
     <Island
@@ -272,6 +281,10 @@ export const Toolbar = ({
           <FreedrawToolButton {...toolProps} />
         )}
         <TextToolButton {...toolProps} />
+        <EmojiToolButton
+          {...toolProps}
+          onOpen={() => setIsEmojiPickerOpen(true)}
+        />
         {UIOptions.tools?.image !== false && <ImageToolButton {...toolProps} />}
         <EraserToolButton {...toolProps} />
 
@@ -286,6 +299,12 @@ export const Toolbar = ({
           setAppState={setAppState}
         />
       </Stack.Row>
+      {isEmojiPickerOpen && (
+        <EmojiPicker
+          onSelect={() => setIsEmojiPickerOpen(false)}
+          onCancel={() => setIsEmojiPickerOpen(false)}
+        />
+      )}
     </Island>
   );
 };

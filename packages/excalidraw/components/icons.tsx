@@ -435,6 +435,28 @@ export const ImageIcon = createIcon(
   modifiedTablerIconProps,
 );
 
+export const EmojiIcon = createIcon(
+  <>
+    <circle
+      cx="256"
+      cy="256"
+      r="190"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="38"
+    />
+    <circle cx="190" cy="215" r="22" fill="currentColor" />
+    <circle cx="322" cy="215" r="22" fill="currentColor" />
+    <path
+      d="M165 300c28 72 154 72 182 0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="34"
+      strokeLinecap="round"
+    />
+  </>,
+);
+
 // tabler-icons: eraser
 export const EraserIcon = createIcon(
   <g strokeWidth="1.5">

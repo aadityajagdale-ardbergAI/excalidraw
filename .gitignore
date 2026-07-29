@@ -27,3 +27,8 @@ dev-dist
 html
 meta*.json
 .claude
+
+# coznt local cache
+.coznt/.local/
+# coznt MCP config — holds the plaintext API key
+.mcp.json

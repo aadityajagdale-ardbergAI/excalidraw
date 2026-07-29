@@ -28,6 +28,7 @@ import {
   handIcon,
   frameToolIcon,
   EmbedIcon,
+  EmojiIcon,
 } from "./icons";
 
 import type {
@@ -321,6 +322,41 @@ export const TextToolButton = createToolButton("text");
 export const ImageToolButton = createToolButton("image");
 export const EraserToolButton = createToolButton("eraser");
 export const FrameToolButton = createToolButton("frame");
+
+export const EmojiToolButton = ({
+  app,
+  activeTool,
+  onOpen,
+}: ToolButtonComponentProps & { onOpen: () => void }) => (
+  <IconButton
+    type="toggle"
+    icon={EmojiIcon}
+    checked={activeTool.type === "custom" && activeTool.customType === "emoji"}
+    disabled={
+      app.props.activeTool != null &&
+      !(
+        app.props.activeTool.type === "custom" &&
+        app.props.activeTool.customType === "emoji"
+      )
+    }
+    title={t("toolBar.emoji")}
+    aria-label={t("toolBar.emoji")}
+    data-testid="toolbar-emoji"
+    onSelect={({ pointerType }) => {
+      if (!app.state.penDetected && pointerType === "pen") {
+        app.togglePenMode(true);
+      }
+      if (
+        app.state.activeTool.type !== "custom" ||
+        app.state.activeTool.customType !== "emoji"
+      ) {
+        trackEvent("toolbar", "emoji", "ui");
+        app.setActiveTool({ type: "custom", customType: "emoji" });
+      }
+      onOpen();
+    }}
+  />
+);
 
 /**
  * The selection tool button — pointer-clicking it while the selection tool

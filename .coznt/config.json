@@ -1,0 +1,23 @@
+{
+  "serverUrl": "https://recopy-almanac-enquirer.ngrok-free.dev",
+  "projectId": "aopobFXxi5dWqgguw1z6V",
+  "apiKeyRef": {
+    "kind": "keychain",
+    "account": "coznt:aopobFXxi5dWqgguw1z6V"
+  },
+  "user": {
+    "userId": "kQeMIFAsGasCt6vSZ1E0FGfavk7y1iCF",
+    "sessionRef": {
+      "kind": "keychain",
+      "ref": "coznt_session_token_kqemifasgasct6vsz1e0fgfavk7y1icf"
+    }
+  },
+  "promptHook": {
+    "installed": true,
+    "version": "0.1.1",
+    "editor": "codex"
+  },
+  "mcp": {
+    "version": "0.1.1"
+  }
+}

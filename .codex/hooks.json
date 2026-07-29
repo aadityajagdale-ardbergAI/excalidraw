@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"D:\\\\testing_coznt\\\\excalidraw\\\\.coznt\\\\.local\\\\prompt-hook\\\\coznt-prompt-hook-bin.mjs\"",
+            "commandWindows": "node \"D:\\\\testing_coznt\\\\excalidraw\\\\.coznt\\\\.local\\\\prompt-hook\\\\coznt-prompt-hook-bin.mjs\"",
+            "timeout": 5,
+            "statusMessage": "Checking prompt governance"
+          }
+        ]
+      }
+    ]
+  }
+}
