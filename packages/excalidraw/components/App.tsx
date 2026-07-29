@@ -396,6 +396,7 @@ import {
 import { Fonts } from "../fonts";
 import { editorJotaiStore, type WritableAtom } from "../editor-jotai";
 import { ImageSceneDataError } from "../errors";
+import { getEmojiFromCustomTool } from "../emoji";
 import {
   getSnapLinesAtPointer,
   snapDraggedElements,
@@ -7623,6 +7624,39 @@ class App extends React.Component<AppProps, AppState> {
     );
   };
 
+  private placeEmojiAt = (emoji: string, x: number, y: number) => {
+    const topLayerFrame = this.getTopLayerFrameAtSceneCoords({ x, y });
+    const element = newTextElement({
+      x,
+      y,
+      text: emoji,
+      originalText: emoji,
+      strokeColor: this.state.currentItemStrokeColor,
+      backgroundColor: this.state.currentItemBackgroundColor,
+      fillStyle: this.state.currentItemFillStyle,
+      strokeWidth: this.getCurrentItemStrokeWidth("text"),
+      strokeStyle: this.state.currentItemStrokeStyle,
+      roughness: this.state.currentItemRoughness,
+      opacity: this.state.currentItemOpacity,
+      fontSize: this.state.currentItemFontSize,
+      fontFamily: this.state.currentItemFontFamily,
+      textAlign: "center",
+      verticalAlign: VERTICAL_ALIGN.MIDDLE,
+      lineHeight: getLineHeight(this.state.currentItemFontFamily),
+      frameId: topLayerFrame?.id ?? null,
+    });
+
+    this.insertNewElement(element);
+    this.store.scheduleCapture();
+    this.setState({
+      activeTool: updateActiveTool(this.state, { type: "selection" }),
+      selectedElementIds: makeNextSelectedElementIds(
+        { [element.id]: true },
+        this.state,
+      ),
+    });
+  };
+
   private handleCanvasPointerMove = (
     event: React.PointerEvent<HTMLCanvasElement>,
   ) => {
@@ -8771,7 +8805,16 @@ class App extends React.Component<AppProps, AppState> {
         pointerDownState,
       );
     } else if (this.state.activeTool.type === "custom") {
-      this.cursor.applyForTool();
+      const emoji = getEmojiFromCustomTool(this.state.activeTool.customType);
+      if (emoji) {
+        this.placeEmojiAt(
+          emoji,
+          pointerDownState.lastCoords.x,
+          pointerDownState.lastCoords.y,
+        );
+      } else {
+        this.cursor.applyForTool();
+      }
     } else if (
       this.state.activeTool.type === TOOL_TYPE.frame ||
       this.state.activeTool.type === TOOL_TYPE.magicframe
