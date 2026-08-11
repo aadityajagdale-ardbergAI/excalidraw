@@ -279,6 +279,12 @@ export const EmojiPicker = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (activeEmoji) {
+      setSelectedEmoji(activeEmoji);
+    }
+  }, [activeEmoji]);
+
   useEffect(() => app.onPointerDownEmitter.on(() => setIsOpen(false)), [app]);
 
   const selectEmoji = (emoji: string) => {
@@ -323,6 +329,8 @@ export const EmojiPicker = ({
       {emoji}
     </button>
   );
+
+  const hasQuery = query.trim().length > 0;
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
@@ -388,7 +396,7 @@ export const EmojiPicker = ({
             role="listbox"
             aria-label="Emojis"
           >
-            {query ? (
+            {hasQuery ? (
               <section className="emoji-picker__section">
                 <h3>Search results</h3>
                 <div className="emoji-picker__grid">
