@@ -294,6 +294,8 @@ import type { ArrowEndpoint } from "@excalidraw/element";
 
 import type { Mutable, ValueOf } from "@excalidraw/common/utility-types";
 
+import { getEmojiFromTool } from "../emoji";
+
 import {
   actionAddToLibrary,
   actionBringForward,
@@ -8771,7 +8773,12 @@ class App extends React.Component<AppProps, AppState> {
         pointerDownState,
       );
     } else if (this.state.activeTool.type === "custom") {
-      this.cursor.applyForTool();
+      const emoji = getEmojiFromTool(this.state.activeTool);
+      if (emoji) {
+        this.handleEmojiOnPointerDown(emoji, pointerDownState);
+      } else {
+        this.cursor.applyForTool();
+      }
     } else if (
       this.state.activeTool.type === TOOL_TYPE.frame ||
       this.state.activeTool.type === TOOL_TYPE.magicframe
@@ -9800,6 +9807,53 @@ class App extends React.Component<AppProps, AppState> {
     } else {
       this.cursor.reset();
     }
+  };
+
+  private handleEmojiOnPointerDown = (
+    emoji: string,
+    pointerDownState: PointerDownState,
+  ): void => {
+    const { x, y } = pointerDownState.origin;
+    const topLayerFrame = this.getTopLayerFrameAtSceneCoords({ x, y });
+    const element = newTextElement({
+      x,
+      y,
+      strokeColor: this.state.currentItemStrokeColor,
+      backgroundColor: this.state.currentItemBackgroundColor,
+      fillStyle: this.state.currentItemFillStyle,
+      strokeWidth: this.getCurrentItemStrokeWidth("text"),
+      strokeStyle: this.state.currentItemStrokeStyle,
+      roundness: null,
+      roughness: this.state.currentItemRoughness,
+      opacity: this.state.currentItemOpacity,
+      text: emoji,
+      originalText: emoji,
+      fontSize: this.state.currentItemFontSize,
+      fontFamily: this.state.currentItemFontFamily,
+      textAlign: "center",
+      verticalAlign: "middle",
+      lineHeight: getLineHeight(this.state.currentItemFontFamily),
+      autoResize: true,
+      frameId: topLayerFrame?.id ?? null,
+      locked: false,
+    });
+
+    this.insertNewElements([element]);
+    this.store.scheduleCapture();
+    this.setState(
+      {
+        selectedElementIds: makeNextSelectedElementIds(
+          { [element.id]: true },
+          this.state,
+        ),
+        activeTool: this.isToolLocked()
+          ? this.state.activeTool
+          : updateActiveTool(this.state, {
+              type: this.state.preferredSelectionTool.type,
+            }),
+      },
+      () => this.cursor.reset(),
+    );
   };
 
   private handleFreeDrawElementOnPointerDown = (

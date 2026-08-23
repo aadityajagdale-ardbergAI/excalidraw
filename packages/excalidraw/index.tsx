@@ -534,3 +534,5 @@ export function useExcalidrawStateValue(
 export { _useOnAppStateChange as useOnExcalidrawStateChange };
 
 export { applyDarkModeFilter, getStrokeWidthByKey };
+
+export { createEmojiTool, getEmojiFromTool, isValidEmoji } from "./emoji";

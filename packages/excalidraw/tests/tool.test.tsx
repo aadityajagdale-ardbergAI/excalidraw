@@ -8,6 +8,7 @@ import {
 } from "@excalidraw/common";
 
 import { Excalidraw } from "../index";
+import { createEmojiTool } from "../emoji";
 
 import { findShapeByKey } from "../components/Tools";
 
@@ -72,6 +73,27 @@ describe("setActiveTool()", () => {
     });
     expect(h.state.activeTool.type).toBe("custom");
     expect(h.state.activeTool.customType).toBe("comment");
+  });
+
+  it("places an emoji as a selected text element", () => {
+    mouse.reset();
+    act(() => {
+      excalidrawAPI.setActiveTool(createEmojiTool("👍🏽"));
+    });
+
+    mouse.click(100, 120);
+
+    expect(h.elements).toHaveLength(1);
+    expect(h.elements[0]).toMatchObject({
+      type: "text",
+      text: "👍🏽",
+      originalText: "👍🏽",
+      containerId: null,
+    });
+    expect(h.elements[0].x + h.elements[0].width / 2).toBeCloseTo(100);
+    expect(h.elements[0].y + h.elements[0].height / 2).toBeCloseTo(120);
+    expect(h.state.selectedElementIds).toEqual({ [h.elements[0].id]: true });
+    expect(h.state.activeTool.type).toBe("selection");
   });
 });
 describe("findShapeByKey()", () => {
